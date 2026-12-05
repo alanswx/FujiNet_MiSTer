@@ -188,6 +188,9 @@ elif [ "$1" == "8" ]; then
 		(
 			while true
 			do
+				# Main may have run "uartmode 0" and "uartmode 8" again before this loop
+				# got as far as starting the daemon: killall found nothing to kill then
+				[ "$(cat /tmp/uartmode8 2>/dev/null)" = "$token" ] || exit 0
 				if [ -n "$CORE" ] && [ -x "$dir/launch" ]; then
 					# a platform with more than one program (a cart daemon beside FujiNet-PC)
 					[ -d "$games" ] || games=/media/fat/fujinet/SD
@@ -197,6 +200,7 @@ elif [ "$1" == "8" ]; then
 					sed -i "s/^baud=.*/baud=$conn_speed/" "$dir/fnconfig.ini"
 					[ -d "$games" ] || games=/media/fat/fujinet/SD
 					mkdir -p "$games"
+					[ "$(cat /tmp/uartmode8 2>/dev/null)" = "$token" ] || exit 0
 					cd "$dir" && ./fujinet -c "$dir/fnconfig.ini" -s "$games" >> /tmp/fujinet.log 2>&1
 				else
 					echo "no FujiNet build for core '$CORE'"
