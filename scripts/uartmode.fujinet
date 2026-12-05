@@ -49,6 +49,8 @@ fujinet_games() {
 		Adam|ADAM|ColecoAdam)    echo /media/fat/games/Adam  ;;
 		Studio-II|StudioII)      echo /media/fat/games/Studio-II ;;
 		ATARI800)                echo /media/fat/games/ATARI800 ;;
+		AO486)                   echo /media/fat/games/AO486 ;;
+		PCXT|Tandy1000|PCjr)     echo /media/fat/games/PCXT ;;
 		*)                       echo /media/fat/fujinet/SD   ;;
 	esac
 }

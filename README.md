@@ -172,6 +172,32 @@ What differs from the CoCo:
   speed in the OSD does not matter.
 * No patch and no cartridge: the firmware's ATARI target builds as it is.
 
+## 4c. The RS-232 target (ao486)
+
+No core change: ao486 already has COM1 on the HPS UART and declares its speeds.
+
+```bash
+./build-docker.sh RS232                     # -> dist/fujinet-rs232/
+scp -r dist/fujinet-rs232 root@mister.local:/media/fat/fujinet/AO486
+```
+
+In the core: UART connection **FujiNet**, speed **115200**. In DOS, load the driver from
+[fujinet-msdos](https://github.com/FujiNetWIFI/fujinet-msdos) in `CONFIG.SYS`:
+
+```
+DEVICE=FUJINET.SYS FUJI_PORT=1 FUJI_BPS=115200
+```
+
+The driver and its tools (`CONFIG.EXE`, `FMOUNT.EXE`, `NCOPY.EXE`, ...) are on the 360K disk
+the build puts in `data/autorun.img`. `/media/fat/games/AO486` is host 1.
+
+* `config/fnconfig-rs232.ini`: the CoCo config at 115,200 baud.
+* Main has to report FujiNet mode to the core as a plain serial connection: ao486 (and PCXT)
+  give the UART pins to the MPU-401 for any mode from 3 up, and the driver then stops with
+  "Unable to get FujiNet version".
+* PCXT is not tested. Its COM2 has the pins (`FUJI_PORT=2`); the folder is named after the
+  core (`PCXT`, `Tandy1000`, `PCjr`).
+
 ## 5. Contributing & Upstream Synchronization
 
 * **Upstream Patches**: The patch in `patches/0001-cmake-expat-python3.patch` ensures POSIX CMake builds correctly find Expat without pkg-config overrides and use `python3`. This will be submitted upstream to `FujiNetWIFI/fujinet-firmware`.
