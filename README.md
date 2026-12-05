@@ -151,6 +151,27 @@ What differs from the CoCo:
   resolving the host without it.
 * No cartridge: CONFIG is on FujiNet's own disk 1, and the ADAM boots from disk 1 by itself.
 
+## 4b. The Atari 8-bit target
+
+The Atari800 core needs two things (neither is in its release yet): the option
+**SIO to Linux (ttyS1)**, which puts the SIO data lines on the HPS UART and SIO Command on
+`UART_DTR`, and `UART19200` in its CONF_STR, so that Main shows the UART connection menu.
+
+```bash
+./build-docker.sh ATARI                     # -> dist/fujinet-atari/
+scp -r dist/fujinet-atari root@mister.local:/media/fat/fujinet/ATARI800
+```
+
+In the core: **SIO to Linux** on, UART connection **FujiNet**, nothing in D1. The Atari boots
+FujiNet's CONFIG, and `/media/fat/games/ATARI800` is host 1.
+
+What differs from the CoCo:
+* `config/fnconfig-atari.ini`: `[Serial] command=DSR` (the HPS reads the core's `UART_DTR`
+  as DSR) and `proceed=none`.
+* FujiNet-PC sets the tty's speed itself (19,200, then 57,600 for high-speed SIO), so the
+  speed in the OSD does not matter.
+* No patch and no cartridge: the firmware's ATARI target builds as it is.
+
 ## 5. Contributing & Upstream Synchronization
 
 * **Upstream Patches**: The patch in `patches/0001-cmake-expat-python3.patch` ensures POSIX CMake builds correctly find Expat without pkg-config overrides and use `python3`. This will be submitted upstream to `FujiNetWIFI/fujinet-firmware`.
