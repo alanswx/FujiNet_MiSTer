@@ -51,6 +51,7 @@ fujinet_games() {
 		ATARI800)                echo /media/fat/games/ATARI800 ;;
 		AO486)                   echo /media/fat/games/AO486 ;;
 		PCXT|Tandy1000|PCjr)     echo /media/fat/games/PCXT ;;
+		AtariLynx)               echo /media/fat/games/AtariLynx ;;
 		*)                       echo /media/fat/fujinet/SD   ;;
 	esac
 }

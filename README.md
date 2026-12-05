@@ -198,6 +198,26 @@ the build puts in `data/autorun.img`. `/media/fat/games/AO486` is host 1.
 * PCXT is not tested. Its COM2 has the pins (`FUJI_PORT=2`); the folder is named after the
   core (`PCXT`, `Tandy1000`, `PCjr`).
 
+## 4d. The Atari Lynx target
+
+The AtariLynx core needs its ComLynx line on the HPS UART (today it is only on the user port)
+and `UART62500` in its CONF_STR; neither is in its release yet.
+
+```bash
+./build-docker.sh LYNX                      # -> dist/fujinet-lynx/
+scp -r dist/fujinet-lynx root@mister.local:/media/fat/fujinet/AtariLynx
+```
+
+In the core: UART connection **FujiNet**, then load a FujiNet program for the Lynx as the
+cartridge (the config cart from `shawnjefferson22/fujinet-lynx-binary`, for one).
+
+* `patches/0005-lynx-tty-odd-parity.patch`: ComLynx is 8 data bits with odd parity. The PC
+  build opened the tty with no parity, as the Lynx path there is normally Bus-over-IP.
+* `config/fnconfig-lynx.ini`: the CoCo config under another name; the speed is fixed at
+  62,500 in the firmware, whatever the OSD says.
+* The daemon exits on a stray byte at core load ("failed to read packet header") and the
+  launcher starts it again.
+
 ## 5. Contributing & Upstream Synchronization
 
 * **Upstream Patches**: The patch in `patches/0001-cmake-expat-python3.patch` ensures POSIX CMake builds correctly find Expat without pkg-config overrides and use `python3`. This will be submitted upstream to `FujiNetWIFI/fujinet-firmware`.
