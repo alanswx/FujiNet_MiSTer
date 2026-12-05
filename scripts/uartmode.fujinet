@@ -13,6 +13,8 @@
 # and points its SD host at the core's games folder, so the images already on the
 # card show up under host 1 in CONFIG. The UART speed Main reports is written into
 # the config's [Serial] baud: the core and FujiNet-PC must agree on it.
+# The daemon's log goes to /tmp/fujinet.log, in RAM: the card is mounted "sync",
+# where every log line costs about 10 ms and delays the reply to the core.
 #
 # Install (the root filesystem is read-only):
 #   mount -o remount,rw /; cp uartmode.fujinet /sbin/uartmode; chmod +x /sbin/uartmode
@@ -190,12 +192,12 @@ elif [ "$1" == "8" ]; then
 					# a platform with more than one program (a cart daemon beside FujiNet-PC)
 					[ -d "$games" ] || games=/media/fat/fujinet/SD
 					mkdir -p "$games"
-					"$dir/launch" "$conn_speed" "$games" >> /media/fat/fujinet/fujinet.log 2>&1
+					"$dir/launch" "$conn_speed" "$games" >> /tmp/fujinet.log 2>&1
 				elif [ -n "$CORE" ] && [ -x "$dir/fujinet" ]; then
 					sed -i "s/^baud=.*/baud=$conn_speed/" "$dir/fnconfig.ini"
 					[ -d "$games" ] || games=/media/fat/fujinet/SD
 					mkdir -p "$games"
-					cd "$dir" && ./fujinet -c "$dir/fnconfig.ini" -s "$games" >> /media/fat/fujinet/fujinet.log 2>&1
+					cd "$dir" && ./fujinet -c "$dir/fnconfig.ini" -s "$games" >> /tmp/fujinet.log 2>&1
 				else
 					echo "no FujiNet build for core '$CORE'"
 					exit 0
