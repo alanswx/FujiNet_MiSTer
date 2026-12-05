@@ -1,0 +1,14 @@
+diff --git a/lib/hardware/TTYChannel.cpp b/lib/hardware/TTYChannel.cpp
+index caff0b4..0f6ed76 100644
+--- a/lib/hardware/TTYChannel.cpp
++++ b/lib/hardware/TTYChannel.cpp
+@@ -79,6 +79,9 @@ void TTYChannel::begin(const ChannelConfig& conf)
+     }
+ 
+     tios.c_cflag &= ~PARENB; // Clear parity bit, disabling parity (most common)
++#ifdef BUILD_LYNX
++    tios.c_cflag |= PARENB | PARODD; // ComLynx is 8 data bits, odd parity
++#endif
+     tios.c_cflag &= ~CSTOPB; // Clear stop field, only one stop bit used in communication (most common)
+     tios.c_cflag &= ~CSIZE; // Clear all bits that set the data size
+     tios.c_cflag |= CS8; // 8 bits per byte (most common)
