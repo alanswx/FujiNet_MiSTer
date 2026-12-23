@@ -153,23 +153,34 @@ What differs from the CoCo:
 
 ## 4b. The Atari 8-bit target
 
-The Atari800 core needs two things (neither is in its release yet): the option
-**SIO to Linux (ttyS1)**, which puts the SIO data lines on the HPS UART and SIO Command on
-`UART_DTR`, and `UART19200` in its CONF_STR, so that Main shows the UART connection menu.
+The Atari800 core needs the choice **ttyS1** for **SIO Connected to**, which puts the SIO data
+lines on the HPS UART and SIO Command on `UART_DTR`. It is in the core's master since 2026-12-23
+([Atari800_MiSTer PR 96](https://github.com/MiSTer-devel/Atari800_MiSTer/pull/96)), so in core
+releases after that date. Nothing is needed in Main: FujiNet is started by hand, as below.
 
 ```bash
 ./build-docker.sh ATARI                     # -> dist/fujinet-atari/
 scp -r dist/fujinet-atari root@mister.local:/media/fat/fujinet/ATARI800
 ```
 
-In the core: **SIO to Linux** on, UART connection **FujiNet**, nothing in D1. The Atari boots
-FujiNet's CONFIG, and `/media/fat/games/ATARI800` is host 1.
+Load the core, then on the MiSTer (over SSH):
+
+```bash
+/media/fat/fujinet/ATARI800/start_fujinet.sh /dev/ttyS1 19200 /media/fat/games/ATARI800
+```
+
+In the core: **SIO Connected to: ttyS1**, **PBI BIOS off**, nothing in D1, then a cold reset
+(F10). The Atari boots FujiNet's CONFIG, and `/media/fat/games/ATARI800` is host 1.
+
+* Start FujiNet after the core is loaded: Main resets the UART mode on every core load.
+* The UART must not be a console (`MiSTer.ini`, or the UART mode in the OSD): a login prompt
+  would own `/dev/ttyS1`.
+* With the core's PBI BIOS on, FujiNet does not boot.
 
 What differs from the CoCo:
 * `config/fnconfig-atari.ini`: `[Serial] command=DSR` (the HPS reads the core's `UART_DTR`
   as DSR) and `proceed=none`.
-* FujiNet-PC sets the tty's speed itself (19,200, then 57,600 for high-speed SIO), so the
-  speed in the OSD does not matter.
+* FujiNet-PC sets the tty's speed itself (19,200, then 57,600 for high-speed SIO).
 * No patch and no cartridge: the firmware's ATARI target builds as it is.
 
 ## 5. Contributing & Upstream Synchronization
