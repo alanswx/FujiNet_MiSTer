@@ -103,14 +103,17 @@ To cross-compile the ARM binary from Linux:
 # 1. Ensure the ARMv7 toolchain is in your PATH or set ARM_PREFIX:
 export ARM_PREFIX=/opt/gcc-arm-10.2-2020.11-x86_64-arm-none-linux-gnueabihf/bin/arm-none-linux-gnueabihf-
 
-# 2. Build for target (e.g. COCO):
+# 2. Cross-build static Expat and Mbed TLS into deps/ (once):
+./scripts/build-deps.sh
+
+# 3. Build for target (e.g. COCO):
 ./build.sh COCO
 
-# 3. Deploy to MiSTer over SSH:
+# 4. Deploy to MiSTer over SSH:
 make install MISTER_HOST=mister.local
 ```
 
-For full details on building static dependencies (`libexpat.a`, `libmbedtls.a`), toolchain setup, and debugging, refer to [HOWTO_MISTER.md](HOWTO_MISTER.md).
+For full details on the static dependencies (`libexpat.a`, `libmbedtls.a`), toolchain setup, and debugging, refer to [HOWTO_MISTER.md](HOWTO_MISTER.md).
 
 ---
 

@@ -56,7 +56,8 @@ Builds are performed on an x86_64 or aarch64 Linux development workstation (e.g.
 #### Required Tools
 ```bash
 sudo apt-get update
-sudo apt-get install -y build-essential cmake git python3 pkg-config libexpat1-dev
+sudo apt-get install -y build-essential cmake git wget pkg-config \
+    python3 python3-jinja2 python3-yaml python3-jsonschema
 ```
 
 #### Standard MiSTer ARM Toolchain
@@ -78,45 +79,16 @@ export ARM_PREFIX=/opt/gcc-arm-10.2-2020.11-x86_64-arm-none-linux-gnueabihf/bin/
 
 FujiNet links against `expat` (XML parsing) and `mbedtls` (cryptography/TLS). For an embedded target like MiSTer, static libraries ensure zero external shared library dependencies.
 
-#### Build Expat for ARM:
 ```bash
-mkdir -p deps && cd deps
-wget https://github.com/libexpat/libexpat/releases/download/R_2_6_2/expat-2.6.2.tar.gz
-tar -xzf expat-2.6.2.tar.gz && cd expat-2.6.2
-mkdir -p build_arm && cd build_arm
-cmake .. \
-  -DCMAKE_C_COMPILER=${ARM_PREFIX}gcc \
-  -DCMAKE_BUILD_TYPE=Release \
-  -DBUILD_shared=OFF \
-  -DEXPAT_BUILD_DOCS=OFF \
-  -DEXPAT_BUILD_EXAMPLES=OFF \
-  -DEXPAT_BUILD_TESTS=OFF \
-  -DEXPAT_BUILD_TOOLS=OFF
-make -j$(nproc)
-make DESTDIR=$(pwd)/../../expat-install-arm install
-cd ../..
+./scripts/build-deps.sh
 ```
 
-#### Build mbedTLS for ARM:
-```bash
-wget https://github.com/Mbed-TLS/mbedtls/archive/refs/tags/v3.6.0.tar.gz
-tar -xzf v3.6.0.tar.gz && cd mbedtls-3.6.0
-# The bundled libssh initialises Mbed TLS for pthreads. Without these two
-# options the daemon prints "Error in auto_init()" at start and N: SSH/SFTP
-# fail; everything else still runs.
-python3 scripts/config.py set MBEDTLS_THREADING_C
-python3 scripts/config.py set MBEDTLS_THREADING_PTHREAD
-mkdir -p build_arm && cd build_arm
-cmake .. \
-  -DCMAKE_C_COMPILER=${ARM_PREFIX}gcc \
-  -DCMAKE_CXX_COMPILER=${ARM_PREFIX}g++ \
-  -DCMAKE_BUILD_TYPE=Release \
-  -DENABLE_TESTING=OFF \
-  -DENABLE_PROGRAMS=OFF
-make -j$(nproc)
-make DESTDIR=$(pwd)/../../mbedtls-install-arm install
-cd ../..
-```
+The script downloads Expat and Mbed TLS (the versions `docker/Dockerfile` uses), cross-builds them as static libraries with `ARM_PREFIX`, and installs them into `deps/expat-install-arm` and `deps/mbedtls-install-arm`, where `build.sh` looks for them. Run it once; a second run does nothing.
+
+Two things it takes care of, if you build them by hand instead:
+
+* Install with `-DCMAKE_INSTALL_PREFIX=<dir>` and `-DCMAKE_INSTALL_LIBDIR=lib`, so that `<dir>/include` and `<dir>/lib/libexpat.a` exist. `make DESTDIR=<dir> install` puts them under `<dir>/usr/local` instead, and `build.sh` then stops with "Mbed TLS not found".
+* Take the Mbed TLS release tarball (`mbedtls-3.6.x.tar.bz2`), not the GitHub tag archive: the archive lacks the framework submodule and CMake stops. Turn on `MBEDTLS_THREADING_C` and `MBEDTLS_THREADING_PTHREAD` (the bundled libssh needs them, or the daemon prints "Error in auto_init()").
 
 ---
 
