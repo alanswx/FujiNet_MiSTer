@@ -64,6 +64,10 @@ echo "Using Cross Compiler: ${CC}"
 DEPS_DIR="${DEPS_DIR:-${SCRIPT_DIR}/deps}"
 EXPAT_DIR="${EXPAT_DIR:-${DEPS_DIR}/expat-install-arm}"
 MBEDTLS_DIR="${MBEDTLS_DIR:-${DEPS_DIR}/mbedtls-install-arm}"
+if [ ! -d "${EXPAT_DIR}" ] || [ ! -d "${MBEDTLS_DIR}" ]; then
+    echo "Note: no static Expat/Mbed TLS under ${DEPS_DIR}."
+    echo "      Run ./scripts/build-deps.sh first, unless the toolchain's sysroot has them."
+fi
 
 CMAKE_ARGS=(
     "-DCMAKE_C_COMPILER=${CC}"
