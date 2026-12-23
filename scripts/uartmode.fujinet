@@ -8,11 +8,14 @@
 #   /media/fat/fujinet/<CORENAME>/launch      if present, run instead: "launch SPEED GAMES"
 #                                             (Studio-II: FujiNet-PC plus s2cartd)
 #
-# e.g. /media/fat/fujinet/COCO3, /media/fat/fujinet/Adam, /media/fat/fujinet/Studio-II
+# e.g. /media/fat/fujinet/COCO3, /media/fat/fujinet/Adam, /media/fat/fujinet/Studio-II,
+# /media/fat/fujinet/ATARI800
 #
 # and points its SD host at the core's games folder, so the images already on the
 # card show up under host 1 in CONFIG. The UART speed Main reports is written into
 # the config's [Serial] baud: the core and FujiNet-PC must agree on it.
+# The daemon's log goes to /tmp/fujinet.log, in RAM: the card is mounted "sync",
+# where every log line costs about 10 ms and delays the reply to the core.
 #
 # Install (the root filesystem is read-only):
 #   mount -o remount,rw /; cp uartmode.fujinet /sbin/uartmode; chmod +x /sbin/uartmode
@@ -45,6 +48,7 @@ fujinet_games() {
 		COCO3|COCO2|CoCo3|CoCo2) echo /media/fat/games/CoCo3 ;;
 		Adam|ADAM|ColecoAdam)    echo /media/fat/games/Adam  ;;
 		Studio-II|StudioII)      echo /media/fat/games/Studio-II ;;
+		ATARI800)                echo /media/fat/games/ATARI800 ;;
 		*)                       echo /media/fat/fujinet/SD   ;;
 	esac
 }
@@ -190,12 +194,12 @@ elif [ "$1" == "8" ]; then
 					# a platform with more than one program (a cart daemon beside FujiNet-PC)
 					[ -d "$games" ] || games=/media/fat/fujinet/SD
 					mkdir -p "$games"
-					"$dir/launch" "$conn_speed" "$games" >> /media/fat/fujinet/fujinet.log 2>&1
+					"$dir/launch" "$conn_speed" "$games" >> /tmp/fujinet.log 2>&1
 				elif [ -n "$CORE" ] && [ -x "$dir/fujinet" ]; then
 					sed -i "s/^baud=.*/baud=$conn_speed/" "$dir/fnconfig.ini"
 					[ -d "$games" ] || games=/media/fat/fujinet/SD
 					mkdir -p "$games"
-					cd "$dir" && ./fujinet -c "$dir/fnconfig.ini" -s "$games" >> /media/fat/fujinet/fujinet.log 2>&1
+					cd "$dir" && ./fujinet -c "$dir/fnconfig.ini" -s "$games" >> /tmp/fujinet.log 2>&1
 				else
 					echo "no FujiNet build for core '$CORE'"
 					exit 0
