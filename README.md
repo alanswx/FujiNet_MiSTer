@@ -169,13 +169,14 @@ Load the core, then on the MiSTer (over SSH):
 /media/fat/fujinet/ATARI800/start_fujinet.sh /dev/ttyS1 19200 /media/fat/games/ATARI800
 ```
 
-In the core: **SIO Connected to: ttyS1**, **PBI BIOS off**, nothing in D1, then a cold reset
-(F10). The Atari boots FujiNet's CONFIG, and `/media/fat/games/ATARI800` is host 1.
+In the core: **SIO Connected to: ttyS1**, nothing in D1, then a cold reset (F10). The Atari boots FujiNet's CONFIG, and `/media/fat/games/ATARI800` is host 1.
 
 * Start FujiNet after the core is loaded: Main resets the UART mode on every core load.
 * The UART must not be a console (`MiSTer.ini`, or the UART mode in the OSD): a login prompt
   would own `/dev/ttyS1`.
-* With the core's PBI BIOS on, FujiNet does not boot.
+* **PBI BIOS**: off, or on with **D1 mode** set to OS/Stock or HSIO. A drive whose mode is PBI
+  is kept to the core, and FujiNet cannot serve it. (Tested here with PBI BIOS off; the drive
+  mode rule is woj76's, from PR 96.)
 
 What differs from the CoCo:
 * `config/fnconfig-atari.ini`: `[Serial] command=DSR` (the HPS reads the core's `UART_DTR`
